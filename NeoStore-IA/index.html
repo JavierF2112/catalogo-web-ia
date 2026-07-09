@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoStore - TFI Frontend 2026</title>
+    <!-- Tailwind CSS (Utilizado para utilidades de grilla responsiva ágil y componentes limpios) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            light: '#4f46e5',
+                            dark: '#6366f1'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Vinculación del CSS Propio y obligatorio -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-gray-950 dark:text-gray-100 min-h-screen flex flex-col antialiased">
+
+    <!-- === HEADER GLOBAL / NAVEGACIÓN === -->
+    <header class="glass-header sticky top-0 z-40 border-b border-slate-200 dark:border-gray-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Logo & Título -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-tr from-indigo-600 to-violet-500 text-white p-2.5 rounded-2xl shadow-md shadow-indigo-500/20">
+                        <!-- Icono SVG de Tienda -->
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-indigo-600 to-violet-500 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">NeoStore</span>
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-slate-400">TFI 2026 - API</span>
+                    </div>
+                </div>
+
+                <!-- Acciones de Cabecera (Tema oscuro y Carrito) -->
+                <div class="flex items-center gap-3">
+                    <!-- Toggle Dark Mode -->
+                    <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-gray-900 border border-slate-200/50 dark:border-gray-800 hover:bg-slate-200 dark:hover:bg-gray-800 transition-all duration-200 text-slate-600 dark:text-gray-300" title="Alternar tema">
+                        <!-- Icono Sol -->
+                        <svg id="sun-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"/>
+                        </svg>
+                        <!-- Icono Luna -->
+                        <svg id="moon-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Carrito Triggger -->
+                    <button onclick="toggleCart()" class="relative p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 transition-all duration-200" title="Ver Carrito">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        <span id="cart-count-badge" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-slate-50 dark:border-gray-950 scale-100 transition-transform duration-300">
+                            0
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- === CONTENEDOR PRINCIPAL === -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Buscador, Ordenamiento y Filtros por Categorías -->
+        <section class="bg-white dark:bg-gray-900 rounded-3xl p-6 shadow-sm border border-slate-200/50 dark:border-gray-800/80 space-y-6">
+            <div class="flex flex-col lg:flex-row gap-4 items-center justify-between">
+                <!-- Buscador por nombre -->
+                <div class="relative w-full lg:max-w-md">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </span>
+                    <input type="text" id="search-input" oninput="handleSearch()" placeholder="Buscar productos por nombre..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-50 dark:bg-gray-950 border border-slate-200 dark:border-gray-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all duration-200">
+                    <button id="clear-search" onclick="clearSearchInput()" class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hidden">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Selector de Ordenamiento -->
+                <div class="w-full lg:w-auto flex items-center justify-end gap-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 hidden sm:inline">Ordenar por:</span>
+                    <select id="sort-select" onchange="handleSort()" class="w-full sm:w-48 px-4 py-3 rounded-2xl bg-slate-50 dark:bg-gray-950 border border-slate-200 dark:border-gray-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all duration-200">
+                        <option value="default">Relevancia</option>
+                        <option value="price-asc">Precio: Menor a Mayor</option>
+                        <option value="price-desc">Precio: Mayor a Menor</option>
+                        <option value="rating">Mejor Calificados</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Categorías Dinámicas de la API -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Filtrar por Categoría</span>
+                    <span id="active-category-indicator" class="text-xs font-semibold text-indigo-500">Todos los productos</span>
+                </div>
+                <!-- Loader de Categorías -->
+                <div id="categories-loader" class="flex gap-2 animate-pulse">
+                    <div class="h-10 w-24 bg-slate-100 dark:bg-gray-800 rounded-xl"></div>
+                    <div class="h-10 w-32 bg-slate-100 dark:bg-gray-800 rounded-xl"></div>
+                    <div class="h-10 w-28 bg-slate-100 dark:bg-gray-800 rounded-xl"></div>
+                </div>
+                <!-- Contenedor de Botones de Categoría -->
+                <div id="categories-container" class="flex flex-wrap gap-2 hidden">
+                    <!-- Inyectado por app.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Banner Informativo de Resultados de Búsqueda -->
+        <div id="search-results-banner" class="hidden text-sm text-slate-500 dark:text-slate-400 flex justify-between items-center bg-indigo-50/50 dark:bg-indigo-950/10 px-6 py-3 rounded-2xl mt-6">
+            <span>Se encontraron <strong id="results-count" class="text-indigo-600 dark:text-indigo-400">0</strong> productos.</span>
+            <button onclick="resetFilters()" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 underline hover:no-underline">Limpiar filtros</button>
+        </div>
+
+        <!-- Skeleton Loader de Carga Inicial para Productos -->
+        <section id="products-loader" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-8">
+            <template id="skeleton-template">
+                <div class="bg-white dark:bg-gray-900 rounded-3xl p-5 border border-slate-100 dark:border-gray-800/80 space-y-4 animate-pulse">
+                    <div class="aspect-square bg-slate-100 dark:bg-gray-800 rounded-2xl"></div>
+                    <div class="h-4 bg-slate-100 dark:bg-gray-800 rounded-lg w-2/3"></div>
+                    <div class="h-4 bg-slate-100 dark:bg-gray-800 rounded-lg w-1/2"></div>
+                    <div class="flex justify-between items-center pt-2">
+                        <div class="h-6 bg-slate-100 dark:bg-gray-800 rounded-lg w-1/3"></div>
+                        <div class="h-9 bg-slate-100 dark:bg-gray-800 rounded-xl w-9"></div>
+                    </div>
+                </div>
+            </template>
+        </section>
+
+        <!-- Banner de Error por API Caída o Sin Conexión -->
+        <div id="error-banner" class="hidden flex-col items-center justify-center p-12 text-center bg-red-50 dark:bg-red-950/10 border border-red-200 dark:border-red-900/30 rounded-3xl max-w-lg mx-auto mt-8">
+            <div class="bg-red-100 dark:bg-red-950 p-4 rounded-full text-red-600 dark:text-red-400 mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 dark:text-gray-100 mb-2">Error de Conexión</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">No hemos podido conectar con Fake Store API. Por favor, comprueba tu conexión de red o reintenta.</p>
+            <button onclick="fetchInitialData()" class="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-2xl shadow-lg shadow-red-600/20 transition-all duration-200">
+                Reintentar Conexión
+            </button>
+        </div>
+
+        <!-- Grilla de Productos Principal -->
+        <section id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-8 hidden">
+            <!-- Renderizado dinámico desde app.js -->
+        </section>
+
+        <!-- Controles de Paginación -->
+        <div id="pagination-container" class="flex flex-col sm:flex-row items-center justify-between border-t border-slate-200 dark:border-gray-800 pt-6 gap-4 mt-8 hidden">
+            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium" id="pagination-info">
+                Mostrando <strong id="pag-start">1</strong> a <strong id="pag-end">8</strong> de <strong id="pag-total">20</strong> productos
+            </span>
+            <div class="flex items-center gap-1.5" id="pagination-buttons">
+                <!-- Botones inyectados dinámicamente -->
+            </div>
+        </div>
+    </main>
+
+    <!-- === NOTIFICACIONES TOAST EMERGENGENTES === -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm w-full"></div>
+
+    <!-- === SIDEBAR DEL CARRITO DE COMPRAS === -->
+    <div id="cart-sidebar" class="fixed inset-0 z-50 overflow-hidden pointer-events-none">
+        <!-- Backdrop oscuro de fondo -->
+        <div id="cart-backdrop" onclick="toggleCart()" class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300"></div>
+        
+        <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
+            <div id="cart-panel" class="w-screen max-w-md pointer-events-auto transform translate-x-full transition-transform duration-300 cubic-bezier(0.4, 0, 0.2, 1) bg-white dark:bg-gray-900 shadow-2xl flex flex-col">
+                
+                <!-- Header Carrito -->
+                <div class="p-6 border-b border-slate-200 dark:border-gray-800 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                        </svg>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Tu Carrito</h2>
+                    </div>
+                    <button onclick="toggleCart()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-gray-800 transition-all duration-150">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Lista de Productos Agregados -->
+                <div id="cart-items-container" class="flex-grow overflow-y-auto p-6 space-y-4">
+                    <!-- Dinámico por JS -->
+                </div>
+
+                <!-- Resumen Financiero y Botón de Pago -->
+                <div class="p-6 border-t border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-900/50 space-y-4">
+                    <div class="flex justify-between text-sm text-slate-500 dark:text-slate-400">
+                        <span>Subtotal de productos</span>
+                        <span id="cart-subtotal-price" class="font-bold text-slate-900 dark:text-white">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-base font-bold text-slate-900 dark:text-white">
+                        <span>Total de la Compra</span>
+                        <span id="cart-total-price" class="text-lg text-indigo-600 dark:text-indigo-400">$0.00</span>
+                    </div>
+                    <button onclick="simulateCheckout()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-2xl shadow-lg shadow-indigo-600/20 transition-all duration-200 flex items-center justify-center gap-2">
+                        <span>Completar Pedido (Simulación)</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- === MODAL DETALLE DE PRODUCTO === -->
+    <div id="detail-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div onclick="closeDetailModal()" class="fixed inset-0 bg-slate-950/45 backdrop-blur-sm transition-opacity duration-300"></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Contenedor Interno del Modal -->
+            <div id="modal-body" class="inline-block align-bottom bg-white dark:bg-gray-900 rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full border border-slate-100 dark:border-gray-800 scale-95 opacity-0 duration-300">
+                
+                <!-- Botón de Cierre -->
+                <div class="absolute top-4 right-4 z-10">
+                    <button onclick="closeDetailModal()" class="p-2 rounded-xl bg-slate-50/80 dark:bg-gray-800/80 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:scale-105 transition-all duration-150">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Imagen en Detalle -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 dark:border-slate-800/20 flex items-center justify-center aspect-square shadow-inner">
+                            <img id="modal-product-image" src="" alt="" class="max-h-64 object-contain transition-transform duration-300 hover:scale-110">
+                        </div>
+
+                        <!-- Información -->
+                        <div class="flex flex-col justify-between space-y-4">
+                            <div class="space-y-2">
+                                <span id="modal-product-category" class="inline-block px-3 py-1 bg-indigo-50 dark:bg-indigo-950/45 text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider rounded-lg">
+                                    Categoría
+                                </span>
+                                <h3 id="modal-product-title" class="text-xl font-extrabold text-slate-900 dark:text-white leading-snug">
+                                    Título de producto de muestra
+                                </h3>
+                                
+                                <!-- Rating -->
+                                <div class="flex items-center gap-2 pt-1">
+                                    <div class="flex text-amber-400" id="modal-product-stars">
+                                        <!-- Estrellas generadas dinámicamente -->
+                                    </div>
+                                    <span id="modal-product-rating" class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                        0.0 (0 reviews)
+                                    </span>
+                                </div>
+                            </div>
+
+                            <p id="modal-product-description" class="text-sm text-slate-500 dark:text-slate-300 leading-relaxed max-h-32 overflow-y-auto pr-2">
+                                Descripción detallada.
+                            </p>
+
+                            <!-- Compra -->
+                            <div class="pt-4 border-t border-slate-100 dark:border-gray-800 flex items-center justify-between">
+                                <div>
+                                    <span class="block text-xs font-semibold text-slate-400">Precio unitario</span>
+                                    <span id="modal-product-price" class="text-2xl font-black text-slate-900 dark:text-white">$0.00</span>
+                                </div>
+                                <button id="modal-add-button" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-2xl shadow-lg shadow-indigo-600/20 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- === FOOTER ACADÉMICO === -->
+    <footer class="bg-white dark:bg-gray-900 border-t border-slate-200 dark:border-gray-800 py-6 mt-12 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <span class="text-xs text-slate-400 dark:text-slate-500 font-medium">
+                © 2026 NeoStore - Proyecto Académico Frontend TFI. Todos los derechos reservados.
+            </span>
+            <div class="flex items-center gap-4 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span class="hover:text-indigo-500 cursor-pointer">Consigna 2026</span>
+                <span class="text-slate-300 dark:text-slate-700">|</span>
+                <span class="hover:text-indigo-500 cursor-pointer">Fake Store API</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Vinculación de la lógica JavaScript obligatoria -->
+    <script src="app.js"></script>
+</body>
+</html>
